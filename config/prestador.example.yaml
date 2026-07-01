@@ -1,0 +1,23 @@
+ambiente: "2"
+versao: "1.01"
+aplicativo: "nfse-csv-converter"
+serie: "1"
+tipo_emitente: "1"
+municipio_emissao: "3550308"
+
+prestador:
+  cnpj: "12345678000195"
+  inscricao_municipal: "12345"
+  razao_social: "GENISSON DA SILVA MATOS E CIA LTDA"
+  regime_tributario:
+    opcao_simples: "2"
+    regime_especial: "0"
+
+servico:
+  municipio_prestacao: "3550308"
+  codigo_tributacao_nacional: "010701"
+
+tributacao:
+  issqn: "1"
+  retencao_issqn: "1"
+  total_tributos: "0"
