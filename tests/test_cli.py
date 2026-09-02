@@ -38,7 +38,7 @@ def test_short_command_uses_current_directory_infers_number_and_writes_next_to_c
     tmp_path,
     monkeypatch,
 ):
-    csv_name = "EXAMPLE.csv"
+    csv_name = "EXAMPLE - NFSE N24.csv"
     csv_path = tmp_path / csv_name
     csv_path.write_text("cliente;descricao;valor\nCliente Um;Servico ok;10,00\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
