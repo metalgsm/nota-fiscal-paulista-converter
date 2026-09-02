@@ -26,7 +26,7 @@ def map_pdf_text(text: str) -> ServiceInput:
     return ServiceInput(
         tomador_nome=name_match.group(1).strip(),
         tomador_documento=only_digits(document_match.group(0)),
-        descricao="\n".join(lines),
+        descricao=_repair_description("\n".join(lines)),
         valor_servico=convert_decimal(value_match.group(1)),
     )
 
@@ -36,3 +36,12 @@ def _block(text: str, start: str, end: str) -> str:
     if not match:
         raise ValueError("Não encontrei a seção esperada no PDF.")
     return match.group(1)
+
+
+def _repair_description(text: str) -> str:
+    return (
+        text.replace("Servi�os", "Serviços")
+        .replace("servi�o", "serviço")
+        .replace("Servi�o", "Serviço")
+        .replace("l�quido", "líquido")
+    )

@@ -26,7 +26,7 @@ def test_map_pdf_text_extracts_required_fields():
 
     assert service.tomador_nome == "ZELLO TECNOLOGIA DA INFORMACAO LTDA"
     assert service.tomador_documento == "05340845000140"
-    assert service.descricao == "Servi�os de desenvolvimento e licenciamento de software\nConforme Lei 12.741/2012"
+    assert service.descricao == "Serviços de desenvolvimento e licenciamento de software\nConforme Lei 12.741/2012"
     assert service.valor_servico == Decimal("16255.00")
 
 
