@@ -1,6 +1,6 @@
-# Conversor CSV para XML DPS NFS-e Nacional
+# Conversor de PDF/CSV para XML DPS NFS-e Nacional
 
-Projeto Python para ler um CSV de servicos e gerar XML de DPS no padrao nacional da NFS-e.
+Projeto Python para ler notas fiscais em PDF (ou CSV legado) e gerar XML de DPS no padrao nacional da NFS-e.
 
 A v1 gera XML de DPS local e valida contra XSD. Ela nao assina digitalmente, nao envia por API e nao baixa a NFS-e autorizada.
 
@@ -31,7 +31,19 @@ Aliases flexiveis aceitos:
 - Descricao: `descricao`, `descricao_servico`, `servico`, `discriminacao`
 - Valor: `valor`, `valor_total`, `valor_nota`, `valor_nfse`, `total`, `preco`, `amount`
 
-## Usar
+## Usar com PDF (fluxo padrão)
+
+Coloque as notas `*.pdf` diretamente em `config/`, mantenha `config/prestador.yaml` configurado e execute:
+
+```bash
+python -m nfse_csv_converter.cli
+```
+
+O número da DPS é lido do nome, no padrão `NFSE N28`. Após validação contra o XSD, o PDF e o XML com o mesmo nome-base são movidos para `output/`.
+
+PDFs digitalizados sem texto extraível não são suportados e arquivos já existentes em `output/` nunca são sobrescritos.
+
+## Usar com CSV (legado)
 
 Modo curto, estando dentro da pasta onde esta o CSV:
 

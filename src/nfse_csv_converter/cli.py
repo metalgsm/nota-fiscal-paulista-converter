@@ -9,6 +9,8 @@ from .csv_reader import read_csv
 from .dps_xml import build_dps_xml, save_dps_xml, serialize_xml
 from .mapping import map_csv_row, should_skip_row
 from .models import ConversionReport
+from .pdf_mapping import map_pdf_text
+from .pdf_reader import extract_pdf_text
 from .validator import validate_xml_against_xsd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -61,8 +63,57 @@ def run_conversion(
     )
 
 
+def run_pdf_conversion(
+    input_dir: str | Path,
+    config_path: str | Path,
+    output_dir: str | Path,
+    validate_schema: bool = True,
+    schema_path: str | Path = DEFAULT_SCHEMA,
+) -> ConversionReport:
+    config = load_config(config_path)
+    source_dir, target_dir = Path(input_dir), Path(output_dir)
+    generated: list[Path] = []
+    errors: list[str] = []
+    files = sorted(source_dir.glob("*.pdf"))
+    for pdf_path in files:
+        xml_path = target_dir / pdf_path.with_suffix(".xml").name
+        destination_pdf = target_dir / pdf_path.name
+        temp_xml: Path | None = None
+        try:
+            if xml_path.exists() or destination_pdf.exists():
+                raise ValueError("Já existe PDF ou XML com esse nome em output.")
+            numero = _infer_numero_inicial(pdf_path)
+            service = map_pdf_text(extract_pdf_text(pdf_path))
+            xml_bytes = serialize_xml(build_dps_xml(service, config, numero))
+            if validate_schema:
+                validate_xml_against_xsd(xml_bytes, schema_path)
+            target_dir.mkdir(parents=True, exist_ok=True)
+            temp_xml = target_dir / f".{xml_path.name}.tmp"
+            temp_xml.write_bytes(xml_bytes)
+            temp_xml.replace(xml_path)
+            pdf_path.replace(destination_pdf)
+            generated.append(xml_path)
+        except Exception as exc:
+            if temp_xml and temp_xml.exists():
+                temp_xml.unlink()
+            errors.append(f"{pdf_path.name}: {exc}")
+    return ConversionReport(total_rows=len(files), generated_files=generated, errors=errors)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
+    if args.csv is None and args.csv_name is None and not args.select_file:
+        try:
+            report = run_pdf_conversion(PROJECT_ROOT / "config", args.config or _find_default_config(), PROJECT_ROOT / "output", schema_path=args.schema)
+        except Exception as exc:
+            print(f"Erro: {exc}")
+            return 1
+        for path in report.generated_files:
+            print(f"Gerado: {path.name}")
+        for error in report.errors:
+            print(f"Erro: {error}")
+        return 0 if report.generated_count and not report.errors else 1
+
     csv_path = Path(args.csv or args.csv_name) if (args.csv or args.csv_name) else _select_csv()
     if csv_path is None:
         print("Nenhum arquivo CSV selecionado.")
