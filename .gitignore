@@ -10,3 +10,4 @@ xml_gerados/
 work/smoke_xml/
 work/smoke.csv
 config/prestador.yaml
+.worktrees/
