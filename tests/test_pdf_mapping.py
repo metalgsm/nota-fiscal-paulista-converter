@@ -37,3 +37,14 @@ def test_map_pdf_text_rejects_missing_total_service_value():
             "INTERMEDI�RIO DE SERVI�OS\nDISCRIMINA��O DE SERVI�OS\nServiço\n"
             "Valor l�quido da Nota Fiscal = R$ 1,00"
         )
+
+
+def test_map_pdf_text_uses_name_before_tomador_document_when_labels_are_separate():
+    service = map_pdf_text(
+        "TOMADOR DE SERVI�OS\nNome/Raz�o Social:\nCPF/CNPJ: Inscri��o Municipal:\nEndere�o:\n"
+        "ZELLO TECNOLOGIA DA INFORMACAO LTDA\n05.340.845/0001-40 ----\n"
+        "INTERMEDI�RIO DE SERVI�OS\nDISCRIMINA��O DE SERVI�OS\nServiço\n"
+        "Valor l�quido da Nota Fiscal = R$ 1,00\nVALOR TOTAL DO SERVI�O = R$ 1,00"
+    )
+
+    assert service.tomador_nome == "ZELLO TECNOLOGIA DA INFORMACAO LTDA"

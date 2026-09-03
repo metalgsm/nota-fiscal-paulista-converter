@@ -141,6 +141,4 @@ def _format_decimal(value: Decimal) -> str:
 
 
 def _format_serie(value: str) -> str:
-    if value.startswith("^") and value.endswith("$"):
-        return value
-    return f"^{value.strip('^$')}$"
+    return value.strip("^$")

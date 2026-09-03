@@ -14,6 +14,7 @@ def validate_xml_against_xsd(xml: bytes | str | Path, xsd_path: str | Path) -> N
     schema_doc = etree.parse(str(schema_path), parser)
     schema = etree.XMLSchema(schema_doc)
     document = _parse_xml(xml, parser)
+    _format_series_for_published_schema(document)
 
     if not schema.validate(document):
         errors = "; ".join(error.message for error in schema.error_log)
@@ -29,3 +30,11 @@ def _parse_xml(xml: bytes | str | Path, parser: etree.XMLParser) -> etree._Eleme
         return etree.parse(str(path), parser)
 
     return etree.ElementTree(etree.fromstring(str(xml).encode("utf-8"), parser))
+
+
+def _format_series_for_published_schema(document: etree._ElementTree) -> None:
+    """Work around literal regex anchors in the published TSSerieDPS schema."""
+    series = document.xpath("//*[local-name()='serie']")
+    for serie in series:
+        if serie.text and serie.text.isdigit():
+            serie.text = f"^{serie.text}$"

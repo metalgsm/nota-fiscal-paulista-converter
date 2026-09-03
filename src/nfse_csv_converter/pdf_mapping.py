@@ -17,14 +17,21 @@ def map_pdf_text(text: str) -> ServiceInput:
     lines = [line.strip() for line in descricao.splitlines() if line.strip() and not re.fullmatch(r"-+", line.strip())]
     if not lines:
         raise ValueError("Não encontrei a discriminação dos serviços no PDF.")
-    name_match = re.search(r"Nome/Raz.o Social:\s*\n\s*([^\n]+)", tomador, re.IGNORECASE)
-    if not name_match:
+    tomador_lines = [line.strip() for line in tomador.splitlines() if line.strip()]
+    document_index = next(
+        (index for index, line in enumerate(tomador_lines) if re.search(r"\d{2}[.]?\d{3}[.]?\d{3}/?\d{4}-?\d{2}", line)),
+        None,
+    )
+    if document_index is None or document_index == 0:
+        raise ValueError("Não encontrei CPF/CNPJ do tomador no PDF.")
+    tomador_name = tomador_lines[document_index - 1]
+    if ":" in tomador_name:
         raise ValueError("Não encontrei o nome do tomador no PDF.")
-    document_match = re.search(r"\b(?:\d{2}[.]?\d{3}[.]?\d{3}/?\d{4}-?\d{2}|\d{3}[.]?\d{3}[.]?\d{3}-?\d{2})\b", tomador)
+    document_match = re.search(r"\b(?:\d{2}[.]?\d{3}[.]?\d{3}/?\d{4}-?\d{2}|\d{3}[.]?\d{3}[.]?\d{3}-?\d{2})\b", tomador_lines[document_index])
     if not document_match:
         raise ValueError("Não encontrei CPF/CNPJ do tomador no PDF.")
     return ServiceInput(
-        tomador_nome=name_match.group(1).strip(),
+        tomador_nome=tomador_name,
         tomador_documento=only_digits(document_match.group(0)),
         descricao=_repair_description("\n".join(lines)),
         valor_servico=convert_decimal(value_match.group(1)),

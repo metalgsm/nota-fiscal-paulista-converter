@@ -35,6 +35,7 @@ def test_build_dps_xml_uses_official_namespace_and_required_values(sample_config
     assert root.get("versao") == "1.01"
     assert re.fullmatch(r"DPS[0-9]{42}", root.find("nfse:infDPS", ns).get("Id"))
     assert root.findtext(".//nfse:nDPS", namespaces=ns) == "20"
+    assert root.findtext(".//nfse:serie", namespaces=ns) == "1"
     assert root.findtext(".//nfse:xDescServ", namespaces=ns) == "Servico de teste"
     assert root.findtext(".//nfse:vServ", namespaces=ns) == "100.00"
 
